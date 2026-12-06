@@ -28,6 +28,7 @@ body{margin:0;background:#090C10}
 a{color:#3A8ECF}a:hover{color:#FFFFFF}
 details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
 footer .nav a{color:#C9CED6}footer .nav a:hover{color:#FFFFFF}
+.hero{position:relative;overflow:hidden}.hero>*:not(.dots){position:relative;z-index:1}.dots{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .page{display:none}.page.on{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.page.on{animation:none}html{scroll-behavior:auto}}
@@ -57,7 +58,7 @@ h1{text-wrap:balance}
 </div>
 </header>
 
-<section style="background: #090C10; border-bottom: 1px solid #232A35">
+<section class="hero" style="background: #090C10; border-bottom: 1px solid #232A35"><canvas class="dots" aria-hidden="true"></canvas>
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 32px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
 <div style="flex: 1 1 480px; min-width: 0">
 <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #AAB2C0; background: rgba(255,255,255,0.06); border: 1px solid rgba(58,142,207,0.32); padding: 6px 12px; border-radius: 999px">Technology. Intelligence. Innovation.</div>
@@ -331,7 +332,7 @@ h1{text-wrap:balance}
 </div>
 </header>
 
-<section style="background: #090C10; border-bottom: 1px solid #232A35">
+<section class="hero" style="background: #090C10; border-bottom: 1px solid #232A35"><canvas class="dots" aria-hidden="true"></canvas>
 <div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px 72px">
 <div style="font-size: 13px; font-weight: 600; color: #3A8ECF; letter-spacing: 0.08em; text-transform: uppercase">Services</div>
 <h1 style="color: #F4F5F7; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 52px; line-height: 1.08; letter-spacing: -0.03em; margin: 14px 0 18px; max-width: 760px">Enterprise-grade tools, sized for growing businesses.</h1>
@@ -450,7 +451,7 @@ h1{text-wrap:balance}
 </div>
 </header>
 
-<section style="background: #090C10; border-bottom: 1px solid #232A35">
+<section class="hero" style="background: #090C10; border-bottom: 1px solid #232A35"><canvas class="dots" aria-hidden="true"></canvas>
 <div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px 64px; text-align: center">
 <div style="font-size: 13px; font-weight: 600; color: #3A8ECF; letter-spacing: 0.08em; text-transform: uppercase">Packages &amp; payment options</div>
 <h1 style="color: #F4F5F7; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 52px; line-height: 1.08; letter-spacing: -0.03em; margin: 14px auto 18px; max-width: 760px">Pay in full, or spread it out.</h1>
@@ -610,7 +611,7 @@ h1{text-wrap:balance}
 </div>
 </section>
 
-<section style="background: #F4F5F7; color: #090C10; border-top: 1px solid #E1E4E9; border-bottom: 1px solid #E1E4E9">
+<section class="hero" style="background: #F4F5F7; color: #090C10; border-top: 1px solid #E1E4E9; border-bottom: 1px solid #E1E4E9"><canvas class="dots" aria-hidden="true"></canvas>
 <div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
 <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 36px; letter-spacing: -0.02em; margin: 0 0 40px">What you can expect</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
@@ -657,7 +658,7 @@ h1{text-wrap:balance}
 </div>
 </header>
 
-<section style="background: #090C10; min-height: 900px">
+<section class="hero" style="background: #090C10; min-height: 900px"><canvas class="dots" aria-hidden="true"></canvas>
 <div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
 <div style="flex: 1 1 360px; min-width: 0">
 <div style="font-size: 13px; font-weight: 600; color: #3A8ECF; letter-spacing: 0.08em; text-transform: uppercase">Contact</div>
@@ -702,6 +703,18 @@ h1{text-wrap:balance}
 const pages=[...document.querySelectorAll('.page')];
 const show=()=>{const id=(location.hash||'#home').slice(1);const t=pages.find(p=>p.dataset.page===id)||pages[0];pages.forEach(p=>p.classList.toggle('on',p===t));window.scrollTo(0,0);document.title=(t.dataset.page==='home'?'':t.dataset.page[0].toUpperCase()+t.dataset.page.slice(1)+' · ')+'Shoals Insight Group';};
 window.addEventListener('hashchange',show);show();
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fields=[...document.querySelectorAll('canvas.dots')].map(c=>({c,ctx:c.getContext('2d'),pts:[],w:0,h:0}));
+const sizeField=f=>{const r=f.c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);if(!r.width)return;f.w=r.width;f.h=r.height;f.c.width=r.width*d;f.c.height=r.height*d;f.ctx.setTransform(d,0,0,d,0,0);const n=Math.max(18,Math.min(70,Math.round(r.width*r.height/14000)));f.pts=Array.from({length:n},()=>({x:Math.random()*f.w,y:Math.random()*f.h,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.4+.8}));};
+const drawField=f=>{const g=f.ctx,L=130;g.clearRect(0,0,f.w,f.h);for(let i=0;i<f.pts.length;i++){const a=f.pts[i];for(let j=i+1;j<f.pts.length;j++){const b=f.pts[j],dx=a.x-b.x,dy=a.y-b.y,dd=Math.sqrt(dx*dx+dy*dy);if(dd<L){g.strokeStyle='rgba(58,142,207,'+(0.16*(1-dd/L)).toFixed(3)+')';g.lineWidth=1;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();}}}for(const p of f.pts){g.fillStyle='rgba(58,142,207,0.55)';g.beginPath();g.arc(p.x,p.y,p.r,0,Math.PI*2);g.fill();}};
+const stepField=f=>{for(const p of f.pts){p.x+=p.vx;p.y+=p.vy;if(p.x<-10)p.x=f.w+10;if(p.x>f.w+10)p.x=-10;if(p.y<-10)p.y=f.h+10;if(p.y>f.h+10)p.y=-10;}};
+const activeFields=()=>fields.filter(f=>f.c.closest('.page.on'));
+const refresh=()=>{for(const f of activeFields()){if(!f.pts.length||Math.abs(f.c.getBoundingClientRect().width-f.w)>1)sizeField(f);drawField(f);}};
+const loop=()=>{if(!document.hidden){for(const f of activeFields()){if(!f.pts.length)sizeField(f);stepField(f);drawField(f);}}requestAnimationFrame(loop);};
+const dotsRO=new ResizeObserver(()=>refresh());fields.forEach(f=>dotsRO.observe(f.c));
+window.addEventListener('hashchange',()=>setTimeout(refresh,30));
+if(reduce){setTimeout(refresh,50);}else{requestAnimationFrame(loop);}
+
 document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 const form=document.getElementById('cform'),sent=document.getElementById('sent');
 const ferr=document.getElementById('ferr'),fbtn=form.querySelector('button[type=submit]');
