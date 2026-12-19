@@ -956,10 +956,15 @@ const label=fbtn.textContent;fbtn.disabled=true;fbtn.textContent='Sending…';
 const data={_subject:'New website lead: '+val('c-name'),_template:'table',name:val('c-name'),email:val('c-email'),business:val('c-biz'),phone:val('c-phone'),service:val('c-svc'),timeline:val('c-time'),payment_preference:val('c-pay'),details:val('c-details'),_replyto:val('c-email')};
 let why='';
 const post=async(body,headers)=>{const r=await fetch('https://formsubmit.co/ajax/info@shoalsinsightgroup.com',{method:'POST',headers:Object.assign({Accept:'application/json'},headers||{}),body});const j=await r.json().catch(()=>({}));why=j.message||('Status '+r.status);return r.ok&&j.success!==false&&j.success!=='false';};
+const W3K='ed1694f7-430d-4e03-a6ad-c83f397e2b77';
+const w3=async()=>{const b=Object.assign({access_key:W3K,subject:data._subject,from_name:'Shoals Insight Group website',replyto:data.email},data);delete b._subject;delete b._template;delete b._replyto;const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));why=j.message||('Status '+r.status);return r.ok&&j.success===true;};
 try{
 let ok=false;
+if(W3K&&W3K.indexOf('__')!==0){try{ok=await w3();}catch(e0){why=String(e0&&e0.message||e0);}}
+if(!ok){
 try{ok=await post(JSON.stringify(data),{'Content-Type':'application/json'});}catch(e1){why=String(e1&&e1.message||e1);}
 if(!ok){const fd=new FormData();for(const k in data)fd.append(k,data[k]);try{ok=await post(fd);}catch(e2){why=String(e2&&e2.message||e2);}}
+}
 if(!ok)throw new Error(why);
 sent.hidden=false;form.reset();sent.scrollIntoView({block:'center'});
 }catch(err){
