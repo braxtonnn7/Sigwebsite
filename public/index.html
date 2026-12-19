@@ -954,12 +954,19 @@ e.preventDefault();sent.hidden=true;ferr.hidden=true;
 if(val('c-hp'))return;
 const label=fbtn.textContent;fbtn.disabled=true;fbtn.textContent='Sending…';
 const data={_subject:'New website lead: '+val('c-name'),_template:'table',name:val('c-name'),email:val('c-email'),business:val('c-biz'),phone:val('c-phone'),service:val('c-svc'),timeline:val('c-time'),payment_preference:val('c-pay'),details:val('c-details'),_replyto:val('c-email')};
+let why='';
+const post=async(body,headers)=>{const r=await fetch('https://formsubmit.co/ajax/info@shoalsinsightgroup.com',{method:'POST',headers:Object.assign({Accept:'application/json'},headers||{}),body});const j=await r.json().catch(()=>({}));why=j.message||('Status '+r.status);return r.ok&&j.success!==false&&j.success!=='false';};
 try{
-const r=await fetch('https://formsubmit.co/ajax/info@shoalsinsightgroup.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
-const j=await r.json().catch(()=>({}));
-if(!r.ok||j.success===false||j.success==='false')throw new Error('send failed');
+let ok=false;
+try{ok=await post(JSON.stringify(data),{'Content-Type':'application/json'});}catch(e1){why=String(e1&&e1.message||e1);}
+if(!ok){const fd=new FormData();for(const k in data)fd.append(k,data[k]);try{ok=await post(fd);}catch(e2){why=String(e2&&e2.message||e2);}}
+if(!ok)throw new Error(why);
 sent.hidden=false;form.reset();sent.scrollIntoView({block:'center'});
-}catch(err){ferr.hidden=false;ferr.scrollIntoView({block:'center'});}
+}catch(err){
+const body='Name: '+data.name+'\nEmail: '+data.email+'\nBusiness: '+data.business+'\nPhone: '+data.phone+'\nService: '+data.service+'\nTimeline: '+data.timeline+'\nPayment preference: '+data.payment_preference+'\n\n'+data.details;
+const mail='mailto:info@shoalsinsightgroup.com?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(body);
+ferr.innerHTML='Sorry, your message didn\'t send. <a href="'+mail+'" style="color: #8A1C1C; text-decoration: underline">Send it by email instead</a> (your details are filled in), or email info@shoalsinsightgroup.com.<span style="display: block; margin-top: 6px; font-weight: 400; font-size: 12px; opacity: .75">Details: '+String(why).replace(/[<>&]/g,'')+'</span>';
+ferr.hidden=false;ferr.scrollIntoView({block:'center'});}
 finally{fbtn.disabled=false;fbtn.textContent=label;}
 });
 }
